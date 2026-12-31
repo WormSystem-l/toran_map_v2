@@ -27,6 +27,22 @@ type SSHConfig struct {
 	Port     int
 }
 
+// MaskConnectionString redacts the password portion of a connection string so
+// it can be safely written to logs, reports, or error messages:
+//
+//	"root:s3cr3t@10.0.0.1:22" → "root:***@10.0.0.1:22"
+func MaskConnectionString(s string) string {
+	at := strings.LastIndex(s, "@")
+	if at < 0 {
+		return s
+	}
+	creds, hostPort := s[:at], s[at+1:]
+	if c := strings.Index(creds, ":"); c >= 0 {
+		creds = creds[:c] + ":***"
+	}
+	return creds + "@" + hostPort
+}
+
 // ParseConnectionString parses a connection string in the format:
 //
 //	"username:password@host:port"
@@ -36,14 +52,14 @@ func ParseConnectionString(s string) (SSHConfig, error) {
 	// Expected: user:pass@host:port
 	atIdx := strings.LastIndex(s, "@")
 	if atIdx < 0 {
-		return SSHConfig{}, fmt.Errorf("missing '@' in connection string: %q", s)
+		return SSHConfig{}, fmt.Errorf("missing '@' in connection string: %q", MaskConnectionString(s))
 	}
 	creds := s[:atIdx]
 	hostPort := s[atIdx+1:]
 
 	colonIdx := strings.Index(creds, ":")
 	if colonIdx < 0 {
-		return SSHConfig{}, fmt.Errorf("missing ':' between username and password in %q", creds)
+		return SSHConfig{}, fmt.Errorf("missing ':' between username and password in %q", MaskConnectionString(creds+"@x"))
 	}
 
 	host, portStr, err := net.SplitHostPort(hostPort)
