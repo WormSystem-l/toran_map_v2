@@ -89,7 +89,7 @@ func parseSSHProxies(raw string) ([]proxy.SSHConfig, error) {
 		}
 		cfg, err := proxy.ParseConnectionString(p)
 		if err != nil {
-			return nil, fmt.Errorf("invalid SSH proxy string %q: %w", p, err)
+			return nil, fmt.Errorf("invalid SSH proxy string %q: %w", proxy.MaskConnectionString(p), err)
 		}
 		configs = append(configs, cfg)
 	}
@@ -106,7 +106,8 @@ func main() {
 
 	if f.target == "" {
 		utils.PrintBanner()
-		fmt.Fprintln(os.Stderr, "  ERROR: -u <URL> is required.\n")
+		fmt.Fprintln(os.Stderr, "  ERROR: -u <URL> is required.")
+		fmt.Fprintln(os.Stderr)
 		flag.Usage()
 		os.Exit(1)
 	}
