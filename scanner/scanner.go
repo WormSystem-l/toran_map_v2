@@ -24,14 +24,14 @@ type ScanConfig struct {
 	StealthMode  bool
 	Timeout      time.Duration
 	Concurrency  int
-	SSHProxies   []proxy.SSHConfig  // optional SSH pool entries (1–10)
-	ProxyStrings []string           // alternative: connection strings
+	SSHProxies   []proxy.SSHConfig // optional SSH pool entries (1–10)
+	ProxyStrings []string          // alternative: connection strings
 }
 
 // ─────────────────────────── Parameter Discovery ─────────────────────────────
 
 var formInputRe = regexp.MustCompile(`(?i)<input[^>]+name=["']?([A-Za-z0-9_\-\.]+)["']?`)
-var anchorRe    = regexp.MustCompile(`(?i)href=["']([^"'#]+)["']`)
+var anchorRe = regexp.MustCompile(`(?i)href=["']([^"'#]+)["']`)
 
 // discoverParameters fetches the page and extracts:
 //  1. Query-string parameters from the URL itself
@@ -203,6 +203,10 @@ func Run(cfg ScanConfig) ([]utils.FindingInfo, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	// ── 6b. P0 precision layer: confirmation gate → root-cause dedup → severity
+	findings = EnforcePrecision(ctx, d, target, findings)
+
 	elapsed := time.Since(start)
 
 	// ── 7. Summary
