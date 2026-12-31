@@ -23,13 +23,13 @@ type ScanReport struct {
 
 // ReportMeta holds metadata about the scan session.
 type ReportMeta struct {
-	Tool       string    `json:"tool"`
-	Version    string    `json:"version"`
-	Target     string    `json:"target"`
-	StartedAt  time.Time `json:"started_at"`
-	FinishedAt time.Time `json:"finished_at"`
-	Duration   string    `json:"duration"`
-	StealthMode bool     `json:"stealth_mode"`
+	Tool        string    `json:"tool"`
+	Version     string    `json:"version"`
+	Target      string    `json:"target"`
+	StartedAt   time.Time `json:"started_at"`
+	FinishedAt  time.Time `json:"finished_at"`
+	Duration    string    `json:"duration"`
+	StealthMode bool      `json:"stealth_mode"`
 }
 
 // ReportSummary holds aggregate counts by severity.
@@ -113,6 +113,7 @@ func PrintConsoleReport(r ScanReport) {
 		col := severityColor(f.Severity)
 		fmt.Printf("\n  \033[1m[#%02d]\033[0m %s%s\033[0m\n", i+1, col, f.Vector)
 		fmt.Printf("  %-12s %s\n", "Severity:", col+f.Severity+"\033[0m")
+		fmt.Printf("  %-12s %.2f (%s)\n", "Confidence:", f.Confidence, f.Cause)
 		fmt.Printf("  %-12s %s\n", "Method:", f.Method)
 		fmt.Printf("  %-12s %s\n", "Parameter:", f.Parameter)
 		fmt.Printf("  %-12s %s\n", "URL:", f.URL)
@@ -210,6 +211,9 @@ func WriteMarkdownReport(r ScanReport, path string) error {
 		w(fmt.Sprintf("| Field | Value |"))
 		w("|---|---|")
 		w(fmt.Sprintf("| Severity  | **%s** |", fi.Severity))
+		w(fmt.Sprintf("| Confidence | %.2f |", fi.Confidence))
+		w(fmt.Sprintf("| Root cause | `%s` |", fi.Cause))
+		w(fmt.Sprintf("| Variants merged | %d |", fi.Variants))
 		w(fmt.Sprintf("| Method    | `%s` |", fi.Method))
 		w(fmt.Sprintf("| Parameter | `%s` |", fi.Parameter))
 		w(fmt.Sprintf("| URL       | `%s` |", fi.URL))
