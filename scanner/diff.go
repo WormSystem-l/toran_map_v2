@@ -6,6 +6,7 @@
 package scanner
 
 import (
+	"fmt"
 	"regexp"
 	"strings"
 	"unicode"
@@ -156,40 +157,7 @@ func formatEvidence(tr, fr float64) string {
 	)
 }
 
+// pct formats a 0..1 ratio as a percentage string, e.g. 0.857 → "85.7%".
 func pct(f float64) string {
-	return strings.TrimRight(strings.TrimRight(
-		strings.Replace(strings.TrimRight(
-			strings.TrimRight(
-				// fmt.Sprintf("%.1f%%", f*100),  — avoid importing fmt here
-				formatFloat(f*100)+"%%", "0"), "."), ".", "", 1), "0"), ".")
-}
-
-func formatFloat(f float64) string {
-	// Simple fixed-1 decimal formatter without importing fmt
-	i := int64(f * 10)
-	whole := i / 10
-	frac := i % 10
-	if frac < 0 {
-		frac = -frac
-	}
-	return intToStr(whole) + "." + intToStr(frac)
-}
-
-func intToStr(n int64) string {
-	if n == 0 {
-		return "0"
-	}
-	neg := n < 0
-	if neg {
-		n = -n
-	}
-	buf := make([]byte, 0, 20)
-	for n > 0 {
-		buf = append([]byte{byte('0' + n%10)}, buf...)
-		n /= 10
-	}
-	if neg {
-		buf = append([]byte{'-'}, buf...)
-	}
-	return string(buf)
+	return fmt.Sprintf("%.1f%%", f*100)
 }
