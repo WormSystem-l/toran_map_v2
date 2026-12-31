@@ -18,4 +18,12 @@ type FindingInfo struct {
 	Severity string `json:"severity"`
 	// URL is the full request URL at which the finding was observed.
 	URL string `json:"url"`
+	// Cause is the root-cause / evidence class of the finding
+	// (error-based, boolean-differential, time-based, structural-change).
+	Cause string `json:"cause"`
+	// Confidence is the evidence-backed confidence score in [0.0, 1.0].
+	Confidence float64 `json:"confidence"`
+	// Variants is the number of duplicate vectors that collapsed into this
+	// root cause during de-duplication (1 = no duplicates merged).
+	Variants int `json:"variants,omitempty"`
 }
